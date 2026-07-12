@@ -1,6 +1,7 @@
 /* tslint:disable */
 /* eslint-disable */
 export * from './AccountApi';
+export * from './ImageApi';
 export * from './IntegrationsApi';
 export * from './PDFApi';
 export * from './PDFAsyncApi';

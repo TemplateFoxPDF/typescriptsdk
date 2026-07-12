@@ -1,21 +1,25 @@
 /* tslint:disable */
 /* eslint-disable */
 export * from './AccountInfoResponse';
+export * from './AppRoutersV1DeliveryExportType';
 export * from './AppRoutersV1PdfAsyncExportType';
-export * from './AppRoutersV1PdfExportType';
 export * from './AppRoutersV1PdfToolsExportType';
 export * from './CreateAsyncPdfRequest';
 export * from './CreateAsyncPdfResponse';
+export * from './CreateImageRequest';
+export * from './CreateImageResponse';
 export * from './CreatePdfRequest';
 export * from './CreatePdfResponse';
 export * from './CreateVersionRequest';
 export * from './ExtractPdfPagesRequest';
 export * from './HTTPValidationError';
+export * from './ImageFormat';
 export * from './JobListResponse';
 export * from './JobStatus';
 export * from './JobStatusResponse';
 export * from './LocationInner';
 export * from './MergePdfRequest';
+export * from './Modification';
 export * from './PdfInput';
 export * from './PdfToolsResponse';
 export * from './PdfVariant';
