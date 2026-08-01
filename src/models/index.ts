@@ -30,6 +30,8 @@ export * from './S3SuccessResponse';
 export * from './S3TestResponse';
 export * from './TemplateField';
 export * from './TemplateFieldSpec';
+export * from './TemplateLayer';
+export * from './TemplateLayersResponse';
 export * from './TemplateListItem';
 export * from './TemplatesListResponse';
 export * from './Transaction';
