@@ -1,9 +1,15 @@
 /* tslint:disable */
 /* eslint-disable */
 export * from './AccountInfoResponse';
+export * from './AgentJobCreatedResponse';
+export * from './AgentJobStatusResponse';
+export * from './AppRoutersV1AgentJobStatus';
 export * from './AppRoutersV1DeliveryExportType';
 export * from './AppRoutersV1PdfAsyncExportType';
+export * from './AppRoutersV1PdfAsyncJobStatus';
 export * from './AppRoutersV1PdfToolsExportType';
+export * from './BrandInputs';
+export * from './CreateAgentTemplateRequest';
 export * from './CreateAsyncPdfRequest';
 export * from './CreateAsyncPdfResponse';
 export * from './CreateImageRequest';
@@ -15,7 +21,6 @@ export * from './ExtractPdfPagesRequest';
 export * from './HTTPValidationError';
 export * from './ImageFormat';
 export * from './JobListResponse';
-export * from './JobStatus';
 export * from './JobStatusResponse';
 export * from './LocationInner';
 export * from './MergePdfRequest';
@@ -23,6 +28,7 @@ export * from './Modification';
 export * from './PdfInput';
 export * from './PdfToolsResponse';
 export * from './PdfVariant';
+export * from './ReviseAgentTemplateRequest';
 export * from './RotatePdfRequest';
 export * from './S3ConfigRequest';
 export * from './S3ConfigResponse';
