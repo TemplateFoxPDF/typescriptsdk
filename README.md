@@ -19,8 +19,10 @@ yarn add @templatefox/sdk
 
 ## Quick Start
 
+Get your API key from the [dashboard](https://app.templatefox.com/dashboard/api).
+
 ```typescript
-import { Configuration, PDFApi, CreatePdfRequest } from '@templatefox/sdk';
+import { Configuration, PDFApi } from '@templatefox/sdk';
 
 // Initialize the client
 const config = new Configuration({
@@ -50,7 +52,7 @@ generatePdf();
 ## Features
 
 - **Template-based PDF generation** - Create templates with dynamic variables, generate PDFs with your data
-- **Multiple export options** - Get a signed URL (default) or raw binary PDF
+- **Signed download URLs** - Each PDF comes back as a signed URL with a configurable expiration
 - **S3 integration** - Upload generated PDFs directly to your own S3-compatible storage
 - **TypeScript support** - Full type definitions included
 
@@ -63,10 +65,26 @@ generatePdf();
 const response = await api.createPdf({
   templateId: 'TEMPLATE_ID',
   data: { name: 'John Doe' },
-  exportType: 'url',        // 'url' or 'binary'
   expiration: 86400,        // URL expiration in seconds (default: 24h)
   filename: 'invoice-001',  // Custom filename
 });
+```
+
+`createPdf` only parses JSON, so it cannot return the `binary` export type. To get the PDF bytes
+in the response itself, use `createPdfRaw` and read the raw `Response`:
+
+```typescript
+import { writeFile } from 'node:fs/promises';
+
+const { raw } = await api.createPdfRaw({
+  createPdfRequest: {
+    templateId: 'TEMPLATE_ID',
+    data: { name: 'John Doe' },
+    exportType: 'binary',
+  },
+});
+
+await writeFile('invoice.pdf', Buffer.from(await raw.arrayBuffer()));
 ```
 
 ### Templates
@@ -80,7 +98,7 @@ const templatesApi = new TemplatesApi(config);
 const templates = await templatesApi.listTemplates();
 
 // Get template fields
-const fields = await templatesApi.getTemplateFields({ templateId: 'TEMPLATE_ID' });
+const fields = await templatesApi.getTemplateFields('TEMPLATE_ID');
 ```
 
 ### Account
@@ -94,8 +112,8 @@ const accountApi = new AccountApi(config);
 const account = await accountApi.getAccount();
 console.log('Credits:', account.credits);
 
-// List transactions
-const transactions = await accountApi.listTransactions({ limit: 100, offset: 0 });
+// List transactions (limit, offset)
+const transactions = await accountApi.listTransactions(100, 0);
 ```
 
 ### S3 Integration
@@ -107,13 +125,11 @@ const integrationsApi = new IntegrationsApi(config);
 
 // Save S3 configuration
 await integrationsApi.saveS3Config({
-  s3ConfigRequest: {
-    endpointUrl: 'https://s3.amazonaws.com',
-    accessKeyId: 'AKIAIOSFODNN7EXAMPLE',
-    secretAccessKey: 'your-secret-key',
-    bucketName: 'my-pdf-bucket',
-    defaultPrefix: 'generated/pdfs/',
-  }
+  endpointUrl: 'https://s3.amazonaws.com',
+  accessKeyId: 'AKIAIOSFODNN7EXAMPLE',
+  secretAccessKey: 'your-secret-access-key',
+  bucketName: 'my-pdf-bucket',
+  defaultPrefix: 'generated/pdfs/',
 });
 
 // Test connection
@@ -126,11 +142,6 @@ console.log('Connection:', test.success ? 'OK' : 'Failed');
 ```typescript
 const config = new Configuration({
   basePath: 'https://api.templatefox.com', // Default API URL
-  apiKey: 'your-api-key',
-});
-
-// Or use environment variable
-const config = new Configuration({
   apiKey: process.env.TEMPLATEFOX_API_KEY,
 });
 ```
@@ -138,17 +149,22 @@ const config = new Configuration({
 ## Error Handling
 
 ```typescript
+import { ResponseError } from '@templatefox/sdk';
+
 try {
-  const response = await api.createPdf({ /* ... */ });
+  const response = await api.createPdf({ templateId: 'TEMPLATE_ID', data: {} });
 } catch (error) {
-  if (error.status === 402) {
+  if (!(error instanceof ResponseError)) throw error; // network error, etc.
+
+  const { status } = error.response;
+  if (status === 401) {
+    console.error('Invalid API key');
+  } else if (status === 402) {
     console.error('Insufficient credits');
-  } else if (error.status === 403) {
-    console.error('Access denied - check your API key');
-  } else if (error.status === 404) {
-    console.error('Template not found');
+  } else if (status === 403) {
+    console.error('Template not found or not accessible with this API key');
   } else {
-    console.error('Error:', error.message);
+    console.error(`Error ${status}:`, await error.response.text());
   }
 }
 ```
@@ -157,7 +173,7 @@ try {
 
 - [API Documentation](https://templatefox.com/docs)
 - [Swagger UI](https://api.templatefox.com/docs)
-- [Dashboard](https://templatefox.com/dashboard)
+- [Get your API key](https://app.templatefox.com/dashboard/api)
 
 ## Support
 
